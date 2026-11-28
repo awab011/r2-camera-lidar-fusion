@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Model weights (download separately, see weights/README.md)
+weights/*.pt
+weights/*.engine
+weights/*.onnx
+weights/*.onnx.data
+
+# Local calibration / runtime output
+calib.json
+auth_samples/
+
+# Editors / AI tooling
+.vscode/
+.idea/
+.claude/
+CLAUDE.md
+HANDOFF.md
