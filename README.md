@@ -84,17 +84,29 @@ removal → statistical outlier removal.
 - Python: `numpy`, `opencv-python`, `open3d`, `pyyaml`, `torch`, `ultralytics`, `strongsort`
 - A LiDAR SLAM / odometry source publishing the `map → imu` transform
 
-<!-- TODO: pin versions in a requirements.txt -->
+```bash
+pip install -r requirements.txt
+```
+
+## Setup
+
+1. **Weights:** copy your model files into `src/r2/weights/` (see
+   [weights/README](src/r2/weights/README.md)).
+2. **Camera intrinsics:** copy your calibration to `src/r2/config/camera_calibration.yaml`
+   (template: `camera_calibration.example.yaml`).
+3. **Extrinsics:** `src/r2/config/calib.json` ships with the calibration used on R2.
+   Replace it with your own for a different robot.
 
 ## Build
 
 ```bash
 mkdir -p ~/r2_ws && cd ~/r2_ws
-git clone <this-repo-url> src_repo
-ln -s $PWD/src_repo/src src
+git clone https://github.com/awab011/r2-camera-lidar-fusion.git src
 colcon build --symlink-install
 source install/setup.bash
 ```
+
+Config and weights are installed to `share/r2/`, so no absolute paths are needed.
 
 ## Calibration
 
@@ -108,22 +120,27 @@ Fusion needs two files:
    `results.T_lidar_camera` quaternion. If neither is present it falls back to a
    hard-coded default and prints a warning.
 
-<!-- TODO: add example calib.json and camera_calibration.yaml under config/ -->
-
 ## Run
 
 ```bash
 # 1. LiDAR driver + SLAM (publishes /livox/lidar and the map -> imu TF)
-# 2. Camera detection + fusion + localization
-ros2 launch r2 test_fusion.launch.py playing_as:=Red starting_zone:=Default
+# 2. Full perception pipeline
+ros2 launch r2 r2_demo4.launch.py playing_as:=Red
+
+# Other launch files
+ros2 launch r2 test_fusion.launch.py         # localization + camera + fusion
+ros2 launch r2 test_arena_tuning.launch.py   # rack slot markers in RViz, no camera
+ros2 launch r2 test_r1Loc.launch.py          # R1 localization only
 ```
+
+Every launch file accepts `calib_json:=...` and `camera_yaml:=...` to use other files.
 
 Key parameters can be overridden at launch, e.g.:
 
 ```bash
 ros2 run r2 kfs_fusion_node --ros-args \
-  -p calib_json:=$PWD/config/calib.json \
-  -p camera_yaml:=$PWD/config/camera_calibration.yaml \
+  -p calib_json:=/path/to/calib.json \
+  -p camera_yaml:=/path/to/camera_calibration.yaml \
   -p in_arena:=false
 ```
 
@@ -140,35 +157,17 @@ colcon test --packages-select r2 && colcon test-result --verbose
 
 ## Results
 
-<!-- TODO: fill in -->
 - Detector: YOLO trained on ~2,000 labelled KFS images (mAP50 ≈ 0.98)
 - Fusion rate: ~10 Hz on the competition laptop
 - Used live at ABU Robocon 2026, Hong Kong
 
 ---
 
-## Project status / TODO
+## TODO
 
-- [ ] **Weights:** add download link and file names (`weights/README.md`)
-- [ ] **Hard-coded paths:** replace `/home/utmrbc/...` defaults in `kfs_camera_detection.py`
-      (lines ~105–109, 507), `lidar_camera_fusion.py` (~397) and all launch files with
-      package-relative paths or launch arguments
-- [ ] **Example config:** add `config/calib.json` and `config/camera_calibration.yaml`
-- [ ] **Missing module:** `setup.py` registers `kfs_lidar_node = r2.kfs_lidar_detection:main`
-      but that file is not in the repo (it was merged into the fusion node). Remove the
-      entry point, and drop `kfs_lidar_node` from `r2_demo4.launch.py`
-- [ ] **External dependency:** `r2_demo4.launch.py` starts `aggregator_node` (CAN bridge),
-      which is not part of this repo. Remove it from the launch file or document it
-- [ ] **Docstring vs code:** the fusion node's docstring says it uses
-      `/r2/lidar/preprocessed` and `/r2/pose`, but the code subscribes to `/livox/lidar`
-      and `/r2/map_pose`. Pick one and make them match
-- [ ] **Debug image dump:** `kfs_camera_detection.py` writes samples to
-      `/home/utmrbc/auth_samples/`. Make the folder a parameter, off by default
-- [ ] **Package metadata:** fill in `description` and `license` in `package.xml` and `setup.py`
-- [ ] **License:** choose one (e.g. MIT / Apache-2.0) and add `LICENSE`
-- [ ] **Media:** add `docs/fusion_output.png` and a short demo GIF/video
-- [ ] **requirements.txt** with pinned versions
-- [ ] Confirm with UTMRBC that this code can be published
+- [ ] Add a demo GIF/video and replace `docs/fusion_output.png` with the full-resolution original
+- [ ] Fill in the **Results** section with measured numbers
+- [ ] Publish the trained weights (e.g. HuggingFace) and link them in `src/r2/weights/README.md`
 
 ## Credits
 
@@ -177,3 +176,7 @@ Built by **Awab Ismail** (Programming Head, UTMRBC 2025–2026) with the UTM Rob
 - Camera–LiDAR calibration: [direct_visual_lidar_calibration](https://github.com/koide3/direct_visual_lidar_calibration) by Kenji Koide
 - Detection: [Ultralytics YOLO](https://github.com/ultralytics/ultralytics)
 - LiDAR driver: [livox_ros_driver2](https://github.com/Livox-SDK/livox_ros_driver2)
+
+## License
+
+[MIT](LICENSE) © 2026 Awab Ismail

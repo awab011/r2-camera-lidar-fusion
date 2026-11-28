@@ -1,8 +1,11 @@
+import os
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
+
+_SHARE = get_package_share_directory('r2')
 
 
 def generate_launch_description():
@@ -10,6 +13,10 @@ def generate_launch_description():
 
         DeclareLaunchArgument('playing_as',             default_value='Red',     description="'Red' or 'Blue'"),
         DeclareLaunchArgument('starting_zone',          default_value='Default', description="'Default' or 'Arena'"),
+        DeclareLaunchArgument('calib_json',  default_value=os.path.join(_SHARE, 'config', 'calib.json'),
+                              description='Camera-LiDAR extrinsics (direct_visual_lidar_calibration output)'),
+        DeclareLaunchArgument('camera_yaml', default_value=os.path.join(_SHARE, 'config', 'camera_calibration.yaml'),
+                              description='Camera intrinsics (ROS camera_calibration YAML)'),
         DeclareLaunchArgument('robot_facing_spearhead', default_value='true',    description='true or false'),
 
         # R2 localization — reads map→imu TF from GLIM, publishes /r2/pose
@@ -41,8 +48,8 @@ def generate_launch_description():
             name='kfs_fusion_node',
             output='screen',
             parameters=[{
-                'calib_json':        '/home/utmrbc/preprocessed_static/calib.json',
-                'camera_yaml':       '/home/utmrbc/camera_calibration.yaml',
+                'calib_json':        LaunchConfiguration('calib_json'),
+                'camera_yaml':       LaunchConfiguration('camera_yaml'),
                 'debug_image':       True,
                 'max_cloud_age_ms':  300.0,
             }],

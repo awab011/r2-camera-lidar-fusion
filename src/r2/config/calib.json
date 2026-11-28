@@ -1,0 +1,31 @@
+{
+  "_comment": "Camera-LiDAR extrinsics from koide3/direct_visual_lidar_calibration (run calib_bag_static_new4). Replace with your own calibration.",
+  "results": {
+    "T_lidar_camera_matrix": [
+      [
+        -0.0502377,
+        0.287678,
+        0.956409,
+        0.106283
+      ],
+      [
+        -0.998641,
+        -0.00118164,
+        -0.0521007,
+        0.901792
+      ],
+      [
+        -0.0138581,
+        -0.957726,
+        0.287347,
+        0.74507
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  }
+}

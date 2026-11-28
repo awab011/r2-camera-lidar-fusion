@@ -14,15 +14,17 @@ Pipeline (10 Hz):
     3. Publish confirmed grid / arena status, debug image
 
 Subscribes:
-    /r2/lidar/preprocessed    PointCloud2
+    /livox/lidar              PointCloud2   (raw cloud; points outside the bbox are ignored anyway)
     /kfs/detections           Detection2DArray
     /camera1/image_raw        Image
-    /r2/pose                  PoseStamped
+    /r2/map_pose              PoseStamped
 
 Publishes:
     /r2/forest/confirmed_grid  String (JSON)   — forest mode
     /r2/arena/status           String (JSON)   — arena mode
     /kfs/fusion_debug          Image
+    /kfs/distances             String (JSON)
+    /r2/rack_markers           MarkerArray  (arena mode)
 """
 
 import json
@@ -388,13 +390,22 @@ def points_in_bbox(pts: np.ndarray, pixels: np.ndarray,
 #  ROS2 NODE
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _default_config(name: str) -> str:
+    """Path to <package share>/config/<name>."""
+    try:
+        from ament_index_python.packages import get_package_share_directory
+        return os.path.join(get_package_share_directory('r2'), 'config', name)
+    except Exception:
+        return os.path.join('config', name)
+
+
 class LidarCameraFusionNode(Node):
 
     def __init__(self):
         super().__init__('lidar_camera_fusion_node')
 
-        self.declare_parameter('calib_json',    '~/preprocessed_static/calib.json')
-        self.declare_parameter('camera_yaml',   '/home/utmrbc/camera_calibration.yaml')
+        self.declare_parameter('calib_json',    _default_config('calib.json'))
+        self.declare_parameter('camera_yaml',   _default_config('camera_calibration.yaml'))
         self.declare_parameter('image_width',   1280)
         self.declare_parameter('image_height',  720)
         self.declare_parameter('sync_tolerance_ms', 150.0)

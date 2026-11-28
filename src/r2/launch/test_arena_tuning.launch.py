@@ -17,10 +17,15 @@ Verify in rviz:
 Tune by adjusting the four offset args below and re-launching.
 """
 
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+_SHARE = get_package_share_directory('r2')
 
 
 def generate_launch_description():
@@ -38,6 +43,10 @@ def generate_launch_description():
         offset_z,
         offset_yaw,
         playing_as_red,
+        DeclareLaunchArgument('calib_json',  default_value=os.path.join(_SHARE, 'config', 'calib.json'),
+                              description='Camera-LiDAR extrinsics (direct_visual_lidar_calibration output)'),
+        DeclareLaunchArgument('camera_yaml', default_value=os.path.join(_SHARE, 'config', 'camera_calibration.yaml'),
+                              description='Camera intrinsics (ROS camera_calibration YAML)'),
 
         # ── 1. R2 localization ─────────────────────────────────────────────────
         # Reads map→imu TF published by GLIM, outputs /r2/pose
@@ -71,8 +80,8 @@ def generate_launch_description():
             name='kfs_fusion_node',
             output='screen',
             parameters=[{
-                'calib_json':               '/home/utmrbc/preprocessed_static/calib.json',
-                'camera_yaml':              '/home/utmrbc/camera_calibration.yaml',
+                'calib_json':               LaunchConfiguration('calib_json'),
+                'camera_yaml':              LaunchConfiguration('camera_yaml'),
                 'playing_as_red':           LaunchConfiguration('playing_as_red'),
                 'debug_image':              False,
                 'tuning_on_arena':          True,

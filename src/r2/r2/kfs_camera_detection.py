@@ -24,6 +24,7 @@ Publishes:
 """
 import threading
 import time
+import os
 from pathlib import Path
 from collections import defaultdict
 
@@ -96,17 +97,35 @@ class ResultBuffer:
         with self._lock:
             return self._det_array, self._debug_frame
 
+def _default_weights_dir() -> str:
+    """<package share>/weights, or $R2_WEIGHTS_DIR if set."""
+    env = os.environ.get('R2_WEIGHTS_DIR')
+    if env:
+        return os.path.expanduser(env)
+    try:
+        from ament_index_python.packages import get_package_share_directory
+        return os.path.join(get_package_share_directory('r2'), 'weights')
+    except Exception:
+        return 'weights'
+
+
 class KFSCameraNode(Node):
     def __init__(self):
         super().__init__('kfs_camera_node')
 
         # Parameters
+        weights_dir = _default_weights_dir()
         self.model_path = self.declare_parameter(
-            'main_model',   '/home/utmrbc/KFS-model/Main_9May.engine'). value 
+            'main_model',   os.path.join(weights_dir, 'main.engine')).value
         self.auth_model_path = self.declare_parameter(
-            'auth_model',   '/home/utmrbc/weights_Demo2/ToBeUsed/Authenticity.engine'   ).value
+            'auth_model',   os.path.join(weights_dir, 'authenticity.engine')).value
         self.reid_weights = self.declare_parameter(
-            'reid_weights', '/home/utmrbc/ros_yolo/reid_weights/osnet_x1_0_msmt17.pt'   ).value 
+            'reid_weights', os.path.join(weights_dir, 'osnet_x1_0_msmt17.pt')).value
+        # Folder to save crops of committed tracks (for retraining). Empty = off.
+        self.auth_sample_dir = os.path.expanduser(
+            self.declare_parameter('auth_sample_dir', '').value)
+        if self.auth_sample_dir:
+            os.makedirs(self.auth_sample_dir, exist_ok=True)
         self.camera_index    = self.declare_parameter('camera_index',   2).value
         self.img_width       = self.declare_parameter('img_width',   1280).value
         self.img_height      = self.declare_parameter('img_height',   720).value
@@ -502,9 +521,10 @@ class KFSCameraNode(Node):
 
         if track_id in self.auth_committed:
             cls_id = self.auth_committed[track_id]
-            if track_id not in self.auth_saved:
+            if self.auth_sample_dir and track_id not in self.auth_saved:
                 gray_saved = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-                cv2.imwrite(f"/home/utmrbc/auth_samples/track_{track_id}_class_{cls_id}_{timestamp}.jpg", gray_saved)
+                cv2.imwrite(os.path.join(self.auth_sample_dir,
+                            f"track_{track_id}_class_{cls_id}_{timestamp}.jpg"), gray_saved)
                 self.auth_saved[track_id] = True
             return cls_id,   CLASS_NAMES[cls_id], True
         

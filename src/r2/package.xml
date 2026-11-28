@@ -3,9 +3,9 @@
 <package format="3">
   <name>r2</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="awab011@hotmail.com">utmrbc</maintainer>
-  <license>TODO: License declaration</license>
+  <description>Camera-LiDAR fusion for KFS detection and localization (ABU Robocon 2026, R2)</description>
+  <maintainer email="awab011@hotmail.com">Awab Ismail</maintainer>
+  <license>MIT</license>
 
   <depend>rclpy</depend>
   <depend>std_msgs</depend>
@@ -15,6 +15,8 @@
   <depend>geometry_msgs</depend>
   <depend>cv_bridge</depend>
   <depend>r2_msgs</depend>
+  <depend>tf2_ros</depend>
+  <exec_depend>ament_index_python</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

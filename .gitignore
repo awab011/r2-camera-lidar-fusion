@@ -14,13 +14,14 @@ __pycache__/
 .pytest_cache/
 
 # Model weights (download separately, see weights/README.md)
-weights/*.pt
-weights/*.engine
-weights/*.onnx
-weights/*.onnx.data
+src/r2/weights/*
+!src/r2/weights/README.md
+!src/r2/weights/.gitkeep
+*.engine
+*.onnx
+*.onnx.data
 
-# Local calibration / runtime output
-calib.json
+# Runtime output
 auth_samples/
 
 # Editors / AI tooling

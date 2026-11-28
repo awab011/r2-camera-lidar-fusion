@@ -25,7 +25,7 @@ o3d.visualization.draw_geometries([pcd],
 # import numpy as np
 
 # # Load mesh
-# mesh = o3d.io.read_triangle_mesh("/home/utmrbc/Downloads/Red gamefield with all rack (1).STL")
+# mesh = o3d.io.read_triangle_mesh("path/to/gamefield.stl")
 
 # # Sample points from mesh surface
 # pcd = mesh.sample_points_uniformly(number_of_points=100000)

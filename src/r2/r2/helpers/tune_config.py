@@ -23,7 +23,10 @@ import open3d as o3d
 import matplotlib.pyplot as plt
 import matplotlib.widgets as mwidgets
 
-PCD_PATH = "/home/utmrbc/Demo4/src/r2/gamefield.pcd"
+from pathlib import Path
+
+# gamefield.pcd sits at the package root (src/r2/gamefield.pcd). Override with argv[1].
+PCD_PATH = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2] / "gamefield.pcd")
 
 DEFAULTS = dict(
     VOXEL_SIZE        = 0.03,
